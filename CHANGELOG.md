@@ -2,6 +2,13 @@
 ChangeLog
 =========
 
+1.2.1 (2026-11-28)
+------------------
+
+- FEATURE: add tmux key `G` for LazyGit in a vertically split pane (similar to `T`)
+- FEATURE: add tmux key `F` for `lf` in a vertically split pane (similar to `T`)
+- FEATURE: add tmux key `S` for a shell in a vertically split pane (similar to `T`)
+
 1.1.15 (2026-11-27)
 -------------------
 
