@@ -8,6 +8,7 @@ ChangeLog
 - FEATURE: add tmux key `G` for LazyGit in a vertically split pane (similar to `T`)
 - FEATURE: add tmux key `F` for `lf` in a vertically split pane (similar to `T`)
 - FEATURE: add tmux key `S` for a shell in a vertically split pane (similar to `T`)
+- FEATURE: add tmux key `O` for toggling the pane layout between vertical and horizontal splitting
 
 1.1.15 (2026-11-27)
 -------------------
