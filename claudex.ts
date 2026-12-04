@@ -740,12 +740,14 @@ const actionInternalTmux = (opts: TopOpts, args: string[]): never => {
         /*  ASE-specific bind-keys (only when "-A" is in effect)  */
         conf +=
             "bind-key q display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Task Edit (ase task edit) #[noreverse]▶\" claudex internal ase-task-edit\n" +
+            "bind-key Q split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-task-edit\" \\; select-pane -T \"ASE Task Edit\"\n" +
             "bind-key b display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Task Board (ase task board) #[noreverse]▶\" claudex internal ase-task-board\n" +
             "bind-key B split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-task-board\" \\; select-pane -T \"ASE Task Board\"\n" +
+            "bind-key h display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Man Pages (ase man) #[noreverse]▶\" claudex internal ase-man\n" +
+            "bind-key H split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-man\" \\; select-pane -T \"ASE Man Pages\"\n" +
             "bind-key W run-shell -b \"claudex internal ase-task-board --web\"\n" +
             "bind-key t display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Task View (ase task board --task) #[noreverse]▶\" claudex internal ase-task-view\n" +
             "bind-key T split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-task-view --last\" \\; select-pane -T \"ASE Task Board: Task Edit\"\n" +
-            "bind-key p send-keys \"/ase:ase-meta-config set agent.persona \"\n" +
             "bind-key i send-keys \"/ase:ase-task-id \"\n" +
             "bind-key e send-keys \"/ase:ase-task-edit \"\n"
     }
@@ -875,6 +877,17 @@ const actionInternalAseTaskView = async (opts: TopOpts, args: string[]): Promise
         process.stderr.write("no ASE task id known for this pane yet\n")
         await new Promise((resolve) => setTimeout(resolve, 2000))
     }
+}
+
+/*  action: internal "ase-man" -- show the ASE man pages  */
+const actionInternalAseMan = async (opts: TopOpts, args: string[]): Promise<void> => {
+    const r = execaSync("ase", [ "man" ], {
+        stdio:        "inherit",
+        reject:       false,
+        windowsHide:  false
+    })
+    if ((r.exitCode ?? 1) !== 0)
+        await new Promise((resolve) => setTimeout(resolve, 2000))
 }
 
 /*  action: internal "claude-session" -- Claude Code "SessionStart" hook,
@@ -1076,6 +1089,7 @@ const actionInternal = async (opts: TopOpts, args: string[]): Promise<void> => {
         case "ase-task-edit":  return actionInternalAseTaskEdit(opts)
         case "ase-task-board": return actionInternalAseTaskBoard(opts, rest)
         case "ase-task-view":  return actionInternalAseTaskView(opts, rest)
+        case "ase-man":        return actionInternalAseMan(opts, rest)
         case "claude-session": return actionInternalClaudeSession(opts)
         case "claude-fork":    return actionInternalClaudeFork(opts)
         case "lazygit":        return actionInternalLazygit(opts, rest)
