@@ -25,7 +25,7 @@ claude:
     mappings:
         #   unified diff coloring
         -   "*/#ffdcdc:       red/254"          # removed line
-        -   "*/#dcffdc:       blue/153"         # added   line
+        -   "*/#dcffdc:       blue/154"         # added   line
         -   "*/#ffc7c7:       #ffffff/164"      # removed word
         -   "*/#b2ffb2:       #ffffff/62"       # added   word
 
@@ -36,6 +36,12 @@ claude:
 
         #   dimmed text
         -   "#666666/default: 240/default"      # dimmed lines
+
+lazygit:
+    mappings:
+        #   unified diff coloring (delta)
+        -   "*/#b7d6fb:       */154"            # added   line (truecolor)
+        -   "*/153:           */154"            # added   line (256 colors)
 
 lf:
     mappings:
