@@ -37,3 +37,7 @@ claude:
         #   dimmed text
         -   "#666666/default: 240/default"      # dimmed lines
 
+lf:
+    mappings:
+        -   "green/*:         red/*"
+
