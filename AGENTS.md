@@ -7,7 +7,7 @@ This file provides guidance to AI agents when working with code in this reposito
 
 **claudeX** (aka `@rse/claudex`) is an opinionated wrapper around Claude
 Code (the `claude` CLI) for macOS, Linux, and Windows. It bundles
-theming (via `ansi-recolor`), terminal multiplexing (via `tmux`),
+theming (via `ansi-quantone`), terminal multiplexing (via `tmux`),
 optional sandboxed execution (via `capsula` Docker containers), and
 modal companion tools (LazyGit, Bash) into a single `claudex` command.
 

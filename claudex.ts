@@ -427,8 +427,8 @@ const actionInstall = async (capsula: boolean): Promise<void> => {
         info("install Claude Code")
         await self("internal", "capsula", "bash", "-o", "pipefail", "-c", `PATH=${shQ.quote([ path.join(HOME, ".local/bin") ])}:"$PATH"; curl -fsSL https://claude.ai/install.sh | bash`)
 
-        info("install ANSI-Recolor")
-        await self("internal", "capsula", "-s", "sudo", "-E", "npm", "install", "-y", "-g", "--allow-scripts=node-pty,tty-attr", "ansi-recolor")
+        info("install ANSI-Quantone")
+        await self("internal", "capsula", "-s", "sudo", "-E", "npm", "install", "-y", "-g", "--allow-scripts=node-pty,tty-attr", "ansi-quantone")
 
         info("install TypeScript LS")
         await self("internal", "capsula", "-s", "sudo", "-E", "npm", "install", "-y", "-g", "typescript-language-server typescript")
@@ -527,11 +527,11 @@ const actionInstall = async (capsula: boolean): Promise<void> => {
             }
         })
 
-        info("install ANSI-Recolor")
-        ensureTool("ansi-recolor", {
-            hint: "https://github.com/rse/ansi-recolor",
+        info("install ANSI-Quantone")
+        ensureTool("ansi-quantone", {
+            hint: "https://github.com/rse/ansi-quantone",
             install: {
-                "*": npmInstallGlobal("--allow-scripts=node-pty,tty-attr", "ansi-recolor")
+                "*": npmInstallGlobal("--allow-scripts=node-pty,tty-attr", "ansi-quantone")
             }
         })
 
@@ -611,8 +611,8 @@ const actionUpdate = async (capsula: boolean): Promise<void> => {
         info("update Claude Code")
         await self("internal", "capsula", "bash", "-c", `PATH=${shQ.quote([ path.join(HOME, ".local/bin") ])}:"$PATH"; ${shQ.quote([ path.join(HOME, ".local/bin/claude") ])} update`)
 
-        info("update ANSI-Recolor")
-        await self("internal", "capsula", "-s", "sudo", "-E", "npm", "install", "-y", "-g", "--allow-scripts=node-pty,tty-attr", "ansi-recolor")
+        info("update ANSI-Quantone")
+        await self("internal", "capsula", "-s", "sudo", "-E", "npm", "install", "-y", "-g", "--allow-scripts=node-pty,tty-attr", "ansi-quantone")
 
         info("update TypeScript LS")
         await self("internal", "capsula", "-s", "sudo", "-E", "npm", "install", "-y", "-g", "typescript-language-server typescript")
@@ -683,9 +683,9 @@ const actionUpdate = async (capsula: boolean): Promise<void> => {
             "linux:apk":      "sudo apk upgrade --no-interactive nodejs npm"
         })
 
-        info("update ANSI-Recolor")
+        info("update ANSI-Quantone")
         executeCommand({
-            "*": npmInstallGlobal("--allow-scripts=node-pty,tty-attr", "ansi-recolor")
+            "*": npmInstallGlobal("--allow-scripts=node-pty,tty-attr", "ansi-quantone")
         }, undefined, true)
 
         info("update TypeScript-Language-Server")
@@ -935,13 +935,11 @@ const actionInternalLF = (opts: TopOpts, args: string[]): never => {
         ...args
     ]
     if (opts.recolor) {
-        ensureTool("ansi-recolor")
-        return execInherit("ansi-recolor", [
-            "-c", path.join(basedir, "ansi-recolor.conf"),
-            "-m",
-            "-n", "lf",
-            "-t", path.join(HOME, "ansi-recolor.txt"),
-            "lf", ...lfArgs
+        ensureTool("ansi-quantone")
+        return execInherit("ansi-quantone", [
+            "-C", path.join(basedir, "ansi-quantone.yaml"),
+            "-p", "lf",
+            "--", "lf", ...lfArgs
         ], { env })
     }
     return execInherit("lf", lfArgs, { env })
@@ -953,13 +951,11 @@ const actionInternalLazygit = (opts: TopOpts, args: string[]): never => {
     ensureTool("lazygit")
     const env: Env = { ...process.env, TERM: "xterm-color" }
     if (opts.recolor) {
-        ensureTool("ansi-recolor")
-        return execInherit("ansi-recolor", [
-            "-c", path.join(basedir, "ansi-recolor.conf"),
-            "-m",
-            "-n", "lazygit",
-            "-t", path.join(HOME, "ansi-recolor.txt"),
-            "lazygit", "-ucf", path.join(basedir, "lazygit.yaml"),
+        ensureTool("ansi-quantone")
+        return execInherit("ansi-quantone", [
+            "-C", path.join(basedir, "ansi-quantone.yaml"),
+            "-p", "lazygit",
+            "--", "lazygit", "-ucf", path.join(basedir, "lazygit.yaml"),
             ...args
         ], { env })
     }
@@ -1227,17 +1223,22 @@ const actionDefault = async (opts: TopOpts, args: string[]): Promise<never> => {
     }
 
     /*  branch: plain claude -- execute Claude Code, optionally
-        wrapped with ansi-recolor when "-R" was given (but never in
+        wrapped with ansi-quantone when "-R" was given (but never in
         non-interactive print mode or with a non-TTY stdout, as recoloring
         through a PTY would merge stdout/stderr and break piped output)  */
     const recolor = opts.recolor === true
         && process.stdout.isTTY === true
         && !args.includes("-p") && !args.includes("--print")
     if (recolor)
-        ensureTool("ansi-recolor")
+        ensureTool("ansi-quantone")
     process.env.PATH = `${path.join(HOME, ".local/bin")}${path.delimiter}${process.env.PATH ?? ""}`
     ensureTool("claude")
     const env: Env = { ...process.env }
+
+    /*  enforce RGB colors, as Claude Code clamps to 256 colors under tmux otherwise
+        (and the RGB-based source colors of the ansi-quantone mappings would not match)  */
+    env.CLAUDE_CODE_TMUX_TRUECOLOR = "1"
+
     const claudeModel = process.env.CLAUDE_MODEL ?? ""
     if (/^ollama:/.test(claudeModel)) {
         /*  parse ollama[://<host>[:<port>]]/<model>[?[context=<size>],[capabilities=<list>]]  */
@@ -1423,6 +1424,7 @@ const actionDefault = async (opts: TopOpts, args: string[]): Promise<never> => {
 
     /*  determine Claude Code settings  */
     let claudeSettings = {
+        "theme": "light",
         "env": {
             "DISABLE_TELEMETRY":       "1",
             "DISABLE_AUTOUPDATER":     "1",
@@ -1464,12 +1466,10 @@ const actionDefault = async (opts: TopOpts, args: string[]): Promise<never> => {
     /*  execute "claude"  */
     const claudeBin = path.join(HOME, ".local/bin/claude")
     if (recolor) {
-        return execInherit("ansi-recolor", [
-            "-c", path.join(basedir, "ansi-recolor.conf"),
-            "-m",
-            "-n", "claude",
-            "-t", path.join(HOME, "ansi-recolor.txt"),
-            claudeBin,
+        return execInherit("ansi-quantone", [
+            "-C", path.join(basedir, "ansi-quantone.yaml"),
+            "-p", "claude",
+            "--", claudeBin,
             "--settings", JSON.stringify(claudeSettings),
             ...args
         ], { env })

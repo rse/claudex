@@ -2,6 +2,12 @@
 ChangeLog
 =========
 
+1.2.4 (2026-12-06)
+------------------
+
+- FEATURE: enforce light theme and RGB colors (also under Tmux) when starting Claude Code
+- IMPROVEMENT: replace `ansi-recolor` with `ansi-quantone` for recoloring (`-R`)
+
 1.2.1 (2026-11-28)
 ------------------
 

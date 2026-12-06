@@ -7,9 +7,9 @@ environment for macOS and Linux. It mainly provides a thin `claudex` (claude eXt
 wrapper command which provides the following distinct features on top of the regular
 Claude Code command:
 
-- **Adjusted Theme**: It uses the companion tool [ansi-recolor](https://github.com/rse/ansi-recolor),
+- **Adjusted Theme**: It uses the companion tool [ansi-quantone](https://github.com/rse/ansi-quantone),
   also from RSE, to on-the-fly re-color Claude Code's terminal UI
-  (configured to run in regular light theme) into the RSE brown/blue
+  (enforced to run in regular light theme with RGB colors) into the RSE brown/blue
   color theme, without having to patch Claude Code (with tools like
   TweakCC, which regularly have to be updated to not fail on this task).
 
@@ -108,7 +108,7 @@ See Also
 - [Claude Code](https://code.claude.com)
 - [Capsula](https://github.com/rse/capsula)
 - [Tmux](https://github.com/tmux/tmux)
-- [ANSI Recolor](https://github.com/rse/ansi-recolor)
+- [ANSI Quantone](https://github.com/rse/ansi-quantone)
 - [Agentic Software Engineering (ASE)](https://github.com/rse/ase)
 
 License
