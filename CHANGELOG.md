@@ -2,6 +2,11 @@
 ChangeLog
 =========
 
+1.3.2 (2026-12-17)
+------------------
+
+- FEATURE: add tmux keys `p`/`P` (with `-A`) for `ase config edit` in a popup/split pane
+
 1.2.4 (2026-12-06)
 ------------------
 

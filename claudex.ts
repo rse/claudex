@@ -745,6 +745,8 @@ const actionInternalTmux = (opts: TopOpts, args: string[]): never => {
             "bind-key B split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-task-board\" \\; select-pane -T \"ASE Task Board\"\n" +
             "bind-key h display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Man Pages (ase man) #[noreverse]▶\" claudex internal ase-man\n" +
             "bind-key H split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-man\" \\; select-pane -T \"ASE Man Pages\"\n" +
+            "bind-key p display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Config Edit (ase config edit) #[noreverse]▶\" claudex internal ase-config-edit\n" +
+            "bind-key P split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-config-edit\" \\; select-pane -T \"ASE Config Edit\"\n" +
             "bind-key W run-shell -b \"claudex internal ase-task-board --web\"\n" +
             "bind-key t display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Task View (ase task board --task) #[noreverse]▶\" claudex internal ase-task-view\n" +
             "bind-key T split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"claudex internal ase-task-view --last\" \\; select-pane -T \"ASE Task Board: Task Edit\"\n" +
@@ -769,7 +771,8 @@ const actionInternalTmux = (opts: TopOpts, args: string[]): never => {
             (opts.ase ?
                 "bind-key q display-popup -E -w 95% -h 95% -T \"─◀( ⧉ Task Edit (ase task edit) )▶\" claudex internal ase-task-edit\n" +
                 "bind-key b display-popup -E -w 95% -h 95% -T \"─◀( ⧉ Task Board (ase task board) )▶\" claudex internal ase-task-board\n" +
-                "bind-key t display-popup -E -w 95% -h 95% -T \"─◀( ⧉ Task View (ase task board --task) )▶\" claudex internal ase-task-view\n" : "")
+                "bind-key t display-popup -E -w 95% -h 95% -T \"─◀( ⧉ Task View (ase task board --task) )▶\" claudex internal ase-task-view\n" +
+                "bind-key p display-popup -E -w 95% -h 95% -T \"─◀( ⧉ Config Edit (ase config edit) )▶\" claudex internal ase-config-edit\n" : "")
     }
     /*  propagate model-selection environment variables into the tmux
         server's global environment, so that they survive into every pane
@@ -882,6 +885,18 @@ const actionInternalAseTaskView = async (opts: TopOpts, args: string[]): Promise
 /*  action: internal "ase-man" -- show the ASE man pages  */
 const actionInternalAseMan = async (opts: TopOpts, args: string[]): Promise<void> => {
     const r = execaSync("ase", [ "man" ], {
+        stdio:        "inherit",
+        reject:       false,
+        windowsHide:  false
+    })
+    if ((r.exitCode ?? 1) !== 0)
+        await new Promise((resolve) => setTimeout(resolve, 2000))
+}
+
+/*  action: internal "ase-config-edit" -- edit the ASE configuration interactively  */
+const actionInternalAseConfigEdit = async (_opts: TopOpts): Promise<void> => {
+    ensureTool("ase")
+    const r = execaSync("ase", [ "config", "edit" ], {
         stdio:        "inherit",
         reject:       false,
         windowsHide:  false
@@ -1075,23 +1090,24 @@ const actionStats = async (args: string[]): Promise<never> => {
 }
 
 /*  action: internal sub-dispatch (tmux, shell, ase-task-edit, ase-task-board, ase-task-view,
-    claude-session, claude-fork, lazygit, lf, capsula, exec)  */
+    ase-man, ase-config-edit, claude-session, claude-fork, lazygit, lf, capsula, exec)  */
 const actionInternal = async (opts: TopOpts, args: string[]): Promise<void> => {
     const util = args[0]
     const rest = args.slice(1)
     switch (util) {
-        case "tmux":           return actionInternalTmux(opts, rest)
-        case "shell":          return actionInternalShell(opts, rest)
-        case "ase-task-edit":  return actionInternalAseTaskEdit(opts)
-        case "ase-task-board": return actionInternalAseTaskBoard(opts, rest)
-        case "ase-task-view":  return actionInternalAseTaskView(opts, rest)
-        case "ase-man":        return actionInternalAseMan(opts, rest)
-        case "claude-session": return actionInternalClaudeSession(opts)
-        case "claude-fork":    return actionInternalClaudeFork(opts)
-        case "lazygit":        return actionInternalLazygit(opts, rest)
-        case "lf":             return actionInternalLF(opts, rest)
-        case "capsula":        return actionInternalCapsula(opts, rest)
-        case "exec":           return actionInternalExec(opts)
+        case "tmux":            return actionInternalTmux(opts, rest)
+        case "shell":           return actionInternalShell(opts, rest)
+        case "ase-task-edit":   return actionInternalAseTaskEdit(opts)
+        case "ase-task-board":  return actionInternalAseTaskBoard(opts, rest)
+        case "ase-task-view":   return actionInternalAseTaskView(opts, rest)
+        case "ase-man":         return actionInternalAseMan(opts, rest)
+        case "ase-config-edit": return actionInternalAseConfigEdit(opts)
+        case "claude-session":  return actionInternalClaudeSession(opts)
+        case "claude-fork":     return actionInternalClaudeFork(opts)
+        case "lazygit":         return actionInternalLazygit(opts, rest)
+        case "lf":              return actionInternalLF(opts, rest)
+        case "capsula":         return actionInternalCapsula(opts, rest)
+        case "exec":            return actionInternalExec(opts)
         default:
             fatal(`invalid internal command "${util ?? ""}"`)
     }
@@ -1662,7 +1678,7 @@ const main = async (): Promise<void> => {
     /*  dispatch "internal" sub-command  */
     program
         .command("internal")
-        .description("internal command dispatcher (tmux, shell, lazygit, lf, ase-task-edit, ase-task-board, ase-task-view, claude-session, claude-fork, capsula)")
+        .description("internal command dispatcher (tmux, shell, lazygit, lf, ase-task-edit, ase-task-board, ase-task-view, ase-man, ase-config-edit, claude-session, claude-fork, capsula)")
         .helpOption("-h, --help", "display help for command")
         .passThroughOptions()
         .allowUnknownOption()
