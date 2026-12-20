@@ -2,10 +2,13 @@
 ChangeLog
 =========
 
-1.3.3 (2026-12-XX)
+1.3.3 (2026-12-20)
 ------------------
 
-- FEATURE: add option `-D` for the debug overlay of `ansi-quantone` (toggled by `CTRL+a d`)
+- FEATURE [othr, docs]: add option `-D` for the debug overlay of `ansi-quantone` (toggled by `CTRL+a d`)
+- UPDATE [infr]: upgrade NPM dependencies
+- BUGFIX [othr]: map the prompt prefix `#5f5f5f/#f0f0f0` of newer Claude Code onto blue background
+- BUGFIX [othr]: map the inline code `#4c4cee/#f0f0f0` of prompts onto a slightly lighter blue background
 
 1.3.2 (2026-12-17)
 ------------------

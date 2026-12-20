@@ -32,7 +32,9 @@ claude:
         #   sent prompt
         -   "#000000/#f0f0f0: #ffffff/blue"     # prompt text
         -   "#666666/#f0f0f0: #ffffff/blue"     # prompt bar
-        -   "default/#f0f0f0: #ffffff/blue"     # prompt prefix
+        -   "default/#f0f0f0: #e0f0ff/blue"     # prompt prefix (older Claude Code)
+        -   "#5f5f5f/#f0f0f0: #e0f0ff/blue"     # prompt prefix (newer Claude Code)
+        -   "#4c4cee/#f0f0f0: #e0f0ff/blue"     # prompt inline code
 
         #   dimmed text
         -   "#666666/default: 240/default"      # dimmed lines
