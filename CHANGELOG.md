@@ -2,6 +2,11 @@
 ChangeLog
 =========
 
+1.3.3 (2026-12-XX)
+------------------
+
+- FEATURE: add option `-D` for the debug overlay of `ansi-quantone` (toggled by `CTRL+a d`)
+
 1.3.2 (2026-12-17)
 ------------------
 

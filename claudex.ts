@@ -392,8 +392,16 @@ type TopOpts = {
     ase?:     boolean,
     capsula?: boolean,
     recolor?: boolean,
+    debug?:   boolean,
     tmux?:    boolean | string
 }
+
+/*  the ansi-quantone options of a profile (with its debug mode on "-D")  */
+const quantoneArgs = (opts: TopOpts, profile: string): string[] => [
+    "-C", path.join(basedir, "ansi-quantone.yaml"),
+    "-p", profile,
+    ...(opts.debug ? [ "-d" ] : [])
+]
 
 /*  action: install host-side or in-container dependencies  */
 const actionInstall = async (capsula: boolean): Promise<void> => {
@@ -952,8 +960,7 @@ const actionInternalLF = (opts: TopOpts, args: string[]): never => {
     if (opts.recolor) {
         ensureTool("ansi-quantone")
         return execInherit("ansi-quantone", [
-            "-C", path.join(basedir, "ansi-quantone.yaml"),
-            "-p", "lf",
+            ...quantoneArgs(opts, "lf"),
             "--", "lf", ...lfArgs
         ], { env })
     }
@@ -968,8 +975,7 @@ const actionInternalLazygit = (opts: TopOpts, args: string[]): never => {
     if (opts.recolor) {
         ensureTool("ansi-quantone")
         return execInherit("ansi-quantone", [
-            "-C", path.join(basedir, "ansi-quantone.yaml"),
-            "-p", "lazygit",
+            ...quantoneArgs(opts, "lazygit"),
             "--", "lazygit", "-ucf", path.join(basedir, "lazygit.yaml"),
             ...args
         ], { env })
@@ -1115,11 +1121,13 @@ const actionInternal = async (opts: TopOpts, args: string[]): Promise<void> => {
 
 /*  action: top-level command -- run "claude"  */
 const actionDefault = async (opts: TopOpts, args: string[]): Promise<never> => {
-    /*  build the inner self-invocation flag list. Pass-through "-R"/"-A" only,
+    /*  build the inner self-invocation flag list. Pass-through "-R"/"-D"/"-A" only,
         as "-C" and "-T" are consumed at the outer layer to avoid recursion.  */
     const innerFlags: string[] = []
     if (opts.recolor)
         innerFlags.push("-R")
+    if (opts.debug)
+        innerFlags.push("-D")
     if (opts.ase)
         innerFlags.push("-A")
 
@@ -1483,8 +1491,7 @@ const actionDefault = async (opts: TopOpts, args: string[]): Promise<never> => {
     const claudeBin = path.join(HOME, ".local/bin/claude")
     if (recolor) {
         return execInherit("ansi-quantone", [
-            "-C", path.join(basedir, "ansi-quantone.yaml"),
-            "-p", "claude",
+            ...quantoneArgs(opts, "claude"),
             "--", claudeBin,
             "--settings", JSON.stringify(claudeSettings),
             ...args
@@ -1513,7 +1520,8 @@ const actionHelp = (): never => {
         "  -C, --capsula        execute Claude Code inside a Capsula sandbox container\n" +
         "  -T, --tmux [session] wrap Claude Code in a Tmux terminal multiplexing session (optional session name)\n" +
         "  -R, --recolor        wrap Claude Code with ANSI recoloring for improved theming\n" +
-        "  -A, --ase            enable ASE-specific ASE_* environment variables and Tmux settings\n" +
+        "  -D, --debug          enable the debug overlay of the ANSI recoloring (toggled by CTRL+a d)\n" +
+        "  -A, --ase          enable ASE-specific ASE_* environment variables and Tmux settings\n" +
         "\n" +
         "claudeX extension subcommands (honored before claude):\n" +
         "  install              install host-side or in-container dependencies\n" +
@@ -1563,6 +1571,7 @@ const main = async (): Promise<void> => {
             /*  provide check whether global options are present  */
             const aliases: Record<string, string> = {
                 "-R": "--recolor", "--recolor": "-R",
+                "-D": "--debug",   "--debug":   "-D",
                 "-C": "--capsula", "--capsula": "-C",
                 "-T": "--tmux",    "--tmux":    "-T",
                 "-A": "--ase",     "--ase":     "-A"
@@ -1638,6 +1647,7 @@ const main = async (): Promise<void> => {
         .option("-C, --capsula",        "execute Claude Code inside a Capsula sandbox container")
         .option("-T, --tmux [session]", "wrap Claude Code in a Tmux terminal multiplexing session (optional session name)")
         .option("-R, --recolor",        "wrap Claude Code with ANSI recoloring for improved theming")
+        .option("-D, --debug",          "enable the debug overlay of the ANSI recoloring (toggled by CTRL+a d)")
         .option("-A, --ase",            "enable ASE-specific ASE_* environment variables and Tmux settings")
         .argument("[args...]",          "arguments passed unparsed to Claude Code")
         .action(async (args: string[], opts: TopOpts) => {
