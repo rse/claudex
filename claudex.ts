@@ -349,21 +349,27 @@ const USER        = detectUser()
 const TERM        = process.env.TERM ?? ""
 const ENVIRONMENT = process.env.ENVIRONMENT ?? ""
 
-/*  helper: prune all but the given active Claude Code version  */
+/*  helper: prune all but the given active Claude Code version
+    (on macOS, a version can be a symbolic link to an executable
+    below "bundles/<version>@<id>/claude.app/")  */
 const pruneClaudeVersions = (active: string | null): void => {
     if (active === null)
         return
-    const versionsDir = path.join(HOME, ".local/share/claude/versions")
-    if (!fs.existsSync(versionsDir))
+    const activePath = path.join(HOME, ".local/share/claude/versions", active)
+    if (!fs.existsSync(activePath))
         return
-    const versions = fs.readdirSync(versionsDir)
-    if (!versions.includes(active))
-        return
-    for (const f of versions) {
-        if (f === active)
-            continue
+    const target      = fs.realpathSync(activePath)
+    const versionsDir = fs.realpathSync(path.dirname(activePath))
+    const bundlesDir  = path.join(versionsDir, "bundles")
+    const versions    = fs.readdirSync(versionsDir)
+        .filter((f) => f !== active && f !== "bundles")
+        .map((f) => path.join(versionsDir, f))
+    const bundles     = !fs.existsSync(bundlesDir) ? [] : fs.readdirSync(bundlesDir)
+        .map((f) => path.join(bundlesDir, f))
+        .filter((f) => !target.startsWith(f + path.sep))
+    for (const f of [ ...versions, ...bundles ]) {
         try {
-            fs.rmSync(path.join(versionsDir, f), { recursive: true, force: true })
+            fs.rmSync(f, { recursive: true, force: true })
         }
         catch (_e) {
             /*  ignore removal failures (best-effort pruning)  */

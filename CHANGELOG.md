@@ -2,6 +2,11 @@
 ChangeLog
 =========
 
+1.3.4 (2026-12-22)
+------------------
+
+- BUGFIX [othr]: no longer prune the macOS app bundle of the active Claude Code version on `install`/`update`
+
 1.3.3 (2026-12-20)
 ------------------
 
