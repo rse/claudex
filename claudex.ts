@@ -767,6 +767,13 @@ const actionInternalTmux = (opts: TopOpts, args: string[]): never => {
             "bind-key i send-keys \"/ase:ase-task-id \"\n" +
             "bind-key e send-keys \"/ase:ase-task-edit \"\n"
     }
+    if (process.platform !== "win32" && findTool("sc") !== null) {
+        /*  "Search Content" bind-keys (only when "sc" is available, but never
+            on Windows, where "sc" is the Service Control command)  */
+        conf +=
+            "bind-key l display-popup -E -w 95% -h 95% -T \"─◀#[reverse] ⧉ Search Content (sc) #[noreverse]▶\" sc\n" +
+            "bind-key L split-window -c \"#{pane_current_path}\" -v -f -b -l 60% \"sc\" \\; select-pane -T \"Search Content (sc)\"\n"
+    }
     if (isPsmux()) {
         /*  psmux does not honor the reverse ANSI sequence in at least the statusline
             and not some expansions in the pane border format  */

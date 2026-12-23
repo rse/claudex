@@ -2,6 +2,11 @@
 ChangeLog
 =========
 
+1.3.5 (2026-12-23)
+------------------
+
+- FEATURE [othr]: add tmux keys `l`/`L` for `sc` (Search Content), if available, in a popup/split pane
+
 1.3.4 (2026-12-22)
 ------------------
 
